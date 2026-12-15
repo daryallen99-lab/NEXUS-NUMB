@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXUS NUMBER — Números Virtuales & Verificación SMS (CUP)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            void: '#07090F',
+            panel: '#0D111C',
+            panel2: '#131929',
+            cyanPulse: '#00F0FF',
+            violetNeon: '#8B5CF6',
+            emeraldMint: '#10B981',
+            amberGold: '#F59E0B',
+            roseAlert: '#F43F5E',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'floatY 4s ease-in-out infinite',
+            'spin-slow': 'spin 12s linear infinite',
+            'scan-beam': 'scanBeam 2.4s ease-in-out infinite',
+          },
+          keyframes: {
+            floatY: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            scanBeam: {
+              '0%': { transform: 'translateY(-100%)', opacity: '0' },
+              '20%': { opacity: '1' },
+              '80%': { opacity: '1' },
+              '100%': { transform: 'translateY(320%)', opacity: '0' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-void: #07090F;
+      --bg-panel: rgba(13, 17, 28, 0.86);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg-void);
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: linear-gradient(155deg, rgba(19, 25, 41, 0.88) 0%, rgba(10, 14, 24, 0.94) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-card-cyan {
+      border-color: rgba(0, 240, 255, 0.28);
+      box-shadow: 0 20px 50px -15px rgba(0, 240, 255, 0.14), inset 0 1px 0 rgba(0, 240, 255, 0.14);
+    }
+    .holo-card {
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 240, 255, 0.24), rgba(139, 92, 246, 0.14) 38%, rgba(11, 16, 30, 0.96) 75%);
+    }
+    .holo-glare {
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.12) 45%, rgba(0, 240, 255, 0.16) 55%, transparent 80%);
+      transform: translateX(calc((var(--mx, 50%) - 50%) * 1.4)) translateY(calc((var(--my, 50%) - 50%) * 0.6));
+      transition: transform 0.15s ease-out;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 240, 255, 0.45);
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) scale(0.7); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      z-index: 95;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: confettiFall var(--dur, 2.4s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0s) forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .radar-ring {
+      animation: radarPulse 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.75); opacity: 0.85; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-void text-slate-100 selection:bg-cyanPulse/25 selection:text-cyanPulse">
+  <!-- Fondo de Partículas y Luces Ambientales -->
+  <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-70"></canvas>
+  <div class="fixed -top-40 -left-40 w-[440px] h-[440px] rounded-full bg-cyanPulse/10 blur-[130px] pointer-events-none z-0"></div>
+  <div class="fixed top-1/3 -right-44 w-[480px] h-[480px] rounded-full bg-violetNeon/10 blur-[140px] pointer-events-none z-0"></div>
+
+  <!-- Contenedor de Confeti -->
+  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-[95]"></div>
+
+  <!-- Toast de Notificaciones -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Barra Superior -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-void/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Marca -->
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyanPulse/25 via-violetNeon/25 to-emeraldMint/20 border border-cyanPulse/40 flex items-center justify-center shadow-lg shadow-cyanPulse/10">
+          <svg class="w-5 h-5 text-cyanPulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="6" y="2" width="12" height="20" rx="3" />
+            <path d="M10 6h4" stroke-linecap="round" />
+            <circle cx="12" cy="18" r="1" fill="currentColor" />
+            <path d="M19 7a7 7 0 0 1 0 10" stroke-linecap="round" class="text-violetNeon" />
+          </svg>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emeraldMint ring-2 ring-void"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg tracking-tight text-white">NEXUS NUMBER</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-cyanPulse/10 text-cyanPulse border border-cyanPulse/30">
+              CUP LIVE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Líneas virtuales instantáneas & códigos OTP en Pesos Cubanos</p>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas & Saldo -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Nivel VIP -->
+        <button onclick="openVipModal()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-panel2/90 hover:bg-panel2 border border-amberGold/30 text-xs transition cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-amberGold animate-pulse"></span>
+          <span class="text-slate-400">Nivel:</span>
+          <span id="header-vip-badge" class="font-display font-bold text-amberGold">Estándar</span>
+        </button>
+
+        <!-- Botón Sonido -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Activar o silenciar sonidos" class="w-9 h-9 rounded-xl bg-panel2/90 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyanPulse transition cursor-pointer">
+          <svg id="sound-icon-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="sound-icon-off" class="w-4 h-4 hidden text-roseAlert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
+        <!-- Billetera CUP -->
+        <button onclick="openRechargeModal()" class="group flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-xl bg-gradient-to-r from-panel2 to-panel border border-cyanPulse/35 hover:border-cyanPulse transition shadow-lg shadow-cyanPulse/5 cursor-pointer">
+          <div class="text-left">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 leading-none">Saldo Disponible</div>
+            <div id="header-balance" class="font-mono font-bold text-sm sm:text-base text-cyanPulse leading-tight mt-0.5">$0 CUP</div>
+          </div>
+          <span class="px-2.5 py-1.5 rounded-lg bg-cyanPulse text-void font-display font-bold text-xs group-hover:bg-cyan-300 transition flex items-center gap-1">
+            <span>+ Recargar</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-28">
+    <!-- Hero Superior: Tarjeta Holográfica + Mascota NEXI + Resumen Rápido -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-7">
+      <!-- Tarjeta Holográfica 3D -->
+      <div class="lg:col-span-7">
+        <div id="holo-card" class="holo-card relative overflow-hidden rounded-3xl border border-white/15 p-5 sm:p-7 min-h-[235px] flex flex-col justify-between shadow-2xl">
+          <div class="holo-glare absolute inset-0 pointer-events-none"></div>
+          <div class="relative z-10 flex items-start justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-cyanPulse mb-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-emeraldMint animate-ping"></span>
+                RED SMS GLOBAL ACTIVA • 24 PAÍSES / 20 SERVICIOS
+              </div>
+              <p class="text-xs uppercase tracking-widest text-slate-400">Billetera Virtual en Pesos Cubanos</p>
+              <div id="hero-balance" class="font-mono text-3xl sm:text-4xl font-bold text-white tracking-tight mt-1">
+                $0 CUP
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-3 py-1 rounded-xl bg-amberGold/15 border border-amberGold/35 text-amberGold font-display font-bold text-xs" id="hero-vip-pill">
+                NIVEL ESTÁNDAR
+              </span>
+              <p id="hero-bonus-info" class="text-[11px] text-emeraldMint mt-2 font-medium">
+                Bonos: +5% desde $10,000 • +10% desde $20,000
+              </p>
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-400">Tarjeta Destino Recargas (Mín. $4,000 CUP)</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="font-mono text-sm sm:text-base font-semibold tracking-wider text-slate-100">9224 0699 9649 2399</span>
+                <button onclick="copyCardNumber()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-cyanPulse/20 hover:text-cyanPulse border border-white/10 text-[11px] font-medium transition cursor-pointer">
+                  Copiar
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="openRechargeModal()" class="px-4 py-2.5 rounded-xl bg-cyanPulse text-void font-display font-bold text-xs sm:text-sm hover:bg-cyan-300 transition shadow-lg shadow-cyanPulse/25 cursor-pointer">
+                Recargar Saldo
+              </button>
+              <button onclick="document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' })" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 font-display font-semibold text-xs sm:text-sm text-white transition cursor-pointer">
+                Ver Números ($1,250–$3,500)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Mascota NEXI & Métricas de Confianza -->
+      <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="flex items-center gap-4">
+          <div id="nexi-avatar" class="relative w-20 h-20 shrink-0 rounded-2xl bg-gradient-to-br from-cyanPulse/20 to-violetNeon/25 border border-cyanPulse/30 flex items-center justify-center animate-float">
+            <svg class="w-14 h-14" viewBox="0 0 80 80" fill="none">
+              <rect x="16" y="18" width="48" height="40" rx="14" fill="#0F172A" stroke="#00F0FF" stroke-width="2.5" />
+              <line x1="40" y1="8" x2="40" y2="18" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="40" cy="7" r="4" fill="#00F0FF" />
+              <!-- Ojos dinámicos -->
+              <g id="nexi-eyes">
+                <circle cx="31" cy="37" r="4.5" fill="#00F0FF" />
+                <circle cx="49" cy="37" r="4.5" fill="#00F0FF" />
+              </g>
+              <!-- Boca dinámica -->
+              <path id="nexi-mouth" d="M32 47 Q40 53 48 47" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" fill="none" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-base text-white">NEXI</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emeraldMint/15 text-emeraldMint border border-emeraldMint/30">EN LÍNEA</span>
+            </div>
+            <p id="nexi-message" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              ¡Hola! Elige un país y servicio desde <strong class="text-cyanPulse">$1,250 CUP</strong> hasta <strong class="text-violetNeon">$3,500 CUP</strong>, o recarga tu saldo desde <strong class="text-white">$4,000 CUP</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-white/10 text-center">
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="font-mono font-bold text-sm text-cyanPulse">24</div>
+            <div class="text-[11px] text-slate-400">Países (+53 incl.)</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="font-mono font-bold text-sm text-violetNeon">20</div>
+            <div class="text-[11px] text-slate-400">Servicios Top</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-white/[0.03] border border-white/5">
+            <div class="font-mono font-bold text-sm text-emeraldMint">100%</div>
+            <div class="text-[11px] text-slate-400">Reembolso Auto</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navegación por Pestañas -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="inline-flex p-1 rounded-2xl bg-panel border border-white/10">
+        <button id="tab-catalog" onclick="switchTab('catalog')" class="tab-btn px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm bg-cyanPulse text-void transition cursor-pointer">
+          Catálogo de Números
+        </button>
+        <button id="tab-orders" onclick="switchTab('orders')" class="tab-btn px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm text-slate-300 hover:text-white transition flex items-center gap-2 cursor-pointer">
+          <span>Mis Números</span>
+          <span id="active-orders-badge" class="px-1.5 py-0.5 rounded-md bg-violetNeon/25 text-violetNeon font-mono text-[11px]">0</span>
+        </button>
+        <button id="tab-history" onclick="switchTab('history')" class="tab-btn px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm text-slate-300 hover:text-white transition cursor-pointer">
+          Historial & Recargas
+        </button>
+      </div>
+
+      <!-- Filtros Rápidos en Catálogo -->
+      <div id="catalog-toolbar" class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-60">
+          <input id="search-input" oninput="renderCatalog()" type="text" placeholder="Buscar país o servicio..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-panel border border-white/10 focus:border-cyanPulse focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </div>
+        <button id="only-fav-btn" onclick="toggleOnlyFavorites()" class="px-3 py-2 rounded-xl bg-panel border border-white/10 hover:border-amberGold/40 text-xs sm:text-sm text-slate-300 flex items-center gap-1.5 transition cursor-pointer">
+          <span class="text-amberGold">★</span>
+          <span>Favoritos</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- VISTA 1: CATÁLOGO -->
+    <section id="view-catalog" class="space-y-7">
+      <!-- Paso 1: Seleccionar País -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-cyanPulse">Paso 01 • Región</span>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-white">Selecciona el País (24 Disponibles)</h2>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span>País activo:</span>
+            <span id="selected-country-label" class="font-semibold text-white"></span>
+          </div>
+        </div>
+
+        <div id="countries-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 max-h-[340px] overflow-y-auto custom-scroll pr-1"></div>
+      </div>
+
+      <!-- Paso 2: Seleccionar Servicio y Modalidad -->
+      <div id="catalog-section" class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-violetNeon">Paso 02 • Plataforma & Tarifa</span>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-white">Elige el Servicio para Verificación</h2>
+          </div>
+
+          <!-- Selector de Modalidad -->
+          <div class="inline-flex p-1 rounded-xl bg-void/80 border border-white/10">
+            <button id="mode-single-btn" onclick="setRentalMode('single')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyanPulse text-void transition cursor-pointer">
+              1 SMS Estándar
+            </button>
+            <button id="mode-multi-btn" onclick="setRentalMode('multi')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+              Renta Extendida (+25%)
+            </button>
+          </div>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: MIS NÚMEROS ACTIVOS Y COMPLETADOS -->
+    <section id="view-orders" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-white">Centro de Recepción SMS</h2>
+            <p class="text-xs text-slate-400">Sincronización en tiempo real con la línea asignada y entrega automática del código OTP.</p>
+          </div>
+        </div>
+        <div id="orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: HISTORIAL DE RECARGAS Y MOVIMIENTOS -->
+    <section id="view-history" class="hidden space-y-5">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display font-bold text-lg sm:text-xl text-white">Historial de Recargas & Transacciones</h2>
+            <p class="text-xs text-slate-400">Registro de transferencias validades en CUP, bonificaciones VIP y consumos de números.</p>
+          </div>
+          <button onclick="openRechargeModal()" class="px-4 py-2 rounded-xl bg-cyanPulse text-void font-display font-bold text-xs hover:bg-cyan-300 transition cursor-pointer">
+            + Nueva Recarga
+          </button>
+        </div>
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Botón Flotante de Soporte Directo -->
+  <button onclick="openSupportModal()" class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-violetNeon to-cyanPulse text-void font-display font-bold text-xs sm:text-sm shadow-xl shadow-cyanPulse/20 hover:scale-[1.03] active:scale-95 transition cursor-pointer">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+    <span>Soporte</span>
+  </button>
+
+  <!-- MODAL 1: RECARGA DE SALDO (MÍNIMO 4,000 CUP + SCREENSHOT + ESCÁNER 20s) -->
+  <div id="recharge-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md overflow-y-auto">
+    <div class="glass-card glass-card-cyan rounded-3xl w-full max-w-xl p-5 sm:p-6 my-auto animate-pop-in relative">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-cyanPulse">Depósito en Pesos Cubanos</span>
+          <h3 class="font-display font-bold text-xl text-white">Recargar Saldo en CUP</h3>
+        </div>
+        <button onclick="closeRechargeModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Formulario de Recarga -->
+      <div id="recharge-form-step" class="space-y-4 mt-4">
+        <!-- Tarjeta Receptora -->
+        <div class="p-4 rounded-2xl bg-void/90 border border-cyanPulse/30">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span>Tarjeta para Transferencia (Transfermóvil / Enzona)</span>
+            <span class="text-amberGold font-semibold">Mínimo: $4,000 CUP</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-1">
+            <span class="font-mono text-base sm:text-lg font-bold tracking-wider text-white">9224 0699 9649 2399</span>
+            <button type="button" onclick="copyCardNumber()" class="px-3 py-1.5 rounded-xl bg-cyanPulse/15 hover:bg-cyanPulse/25 text-cyanPulse border border-cyanPulse/40 text-xs font-semibold transition cursor-pointer">
+              Copiar Tarjeta
+            </button>
+          </div>
+        </div>
+
+        <!-- Monto a Recargar -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-300">Monto Depositado (CUP)</label>
+            <span id="recharge-bonus-preview" class="text-xs font-mono text-emeraldMint"></span>
+          </div>
+          <input id="recharge-amount" oninput="updateRechargePreview()" type="number" min="4000" step="100" value="4000" class="w-full px-4 py-2.5 rounded-xl bg-void border border-white/15 focus:border-cyanPulse focus:outline-none font-mono text-base text-white" />
+          <div class="grid grid-cols-4 gap-2 mt-2">
+            <button type="button" onclick="setQuickAmount(4000)" class="py-1.5 rounded-lg bg-white/5 hover:bg-cyanPulse/15 border border-white/10 font-mono text-xs text-slate-200 cursor-pointer">$4,000</button>
+            <button type="button" onclick="setQuickAmount(6000)" class="py-1.5 rounded-lg bg-white/5 hover:bg-cyanPulse/15 border border-white/10 font-mono text-xs text-slate-200 cursor-pointer">$6,000</button>
+            <button type="button" onclick="setQuickAmount(10000)" class="py-1.5 rounded-lg bg-white/5 hover:bg-emeraldMint/15 border border-emeraldMint/25 font-mono text-xs text-emeraldMint cursor-pointer">$10,000 (+5%)</button>
+            <button type="button" onclick="setQuickAmount(20000)" class="py-1.5 rounded-lg bg-white/5 hover:bg-amberGold/15 border border-amberGold/25 font-mono text-xs text-amberGold cursor-pointer">$20,000 (+10%)</button>
+          </div>
+        </div>
+
+        <!-- Código de Operación -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Código de Transferencia (Transfermóvil o Enzona)
+          </label>
+          <input id="recharge-tx-code" type="text" placeholder="Ej: TM-84920174 o ENZ-99482103" class="w-full px-4 py-2.5 rounded-xl bg-void border border-white/15 focus:border-cyanPulse focus:outline-none font-mono text-sm text-white uppercase placeholder:normal-case placeholder:text-slate-500" />
+          <p class="text-[11px] text-slate-400 mt-1">
+            Pega el código emitido por Transfermóvil o Enzona. El monto indicado debe coincidir con tu captura.
+          </p>
+        </div>
+
+        <!-- Captura de Pantalla Obligatoria -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Captura de Pantalla (Screenshot) de la Operación
+          </label>
+          <label for="recharge-screenshot" class="flex flex-col items-center justify-center p-4 rounded-2xl border border-dashed border-white/20 hover:border-cyanPulse/60 bg-void/60 cursor-pointer transition text-center">
+            <input id="recharge-screenshot" type="file" accept="image/*" onchange="handleScreenshotChange(event)" class="hidden" />
+            <div id="screenshot-placeholder">
+              <svg class="w-7 h-7 text-cyanPulse mx-auto mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span class="text-xs font-medium text-slate-200">Toca para adjuntar la captura del comprobante</span>
+              <span class="block text-[11px] text-slate-500 mt-0.5">PNG, JPG o WEBP • Debe mostrar el monto transferido</span>
+            </div>
+            <div id="screenshot-preview-box" class="hidden w-full">
+              <img id="screenshot-preview-img" src="" alt="Comprobante" class="max-h-36 mx-auto rounded-xl object-contain border border-white/10" />
+              <p id="screenshot-filename" class="text-[11px] font-mono text-emeraldMint mt-2 truncate"></p>
+            </div>
+          </label>
+        </div>
+
+        <button type="button" onclick="startVerificationScan()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyanPulse to-emeraldMint text-void font-display font-bold text-sm hover:opacity-95 transition shadow-lg shadow-cyanPulse/20 cursor-pointer">
+          Validar y Acreditar Saldo
+        </button>
+      </div>
+
+      <!-- Paso de Escáner Animado de 20 Segundos -->
+      <div id="recharge-scan-step" class="hidden py-6 text-center space-y-5">
+        <div class="relative w-32 h-32 mx-auto flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-2 border-cyanPulse/25 radar-ring"></div>
+          <div class="absolute inset-2 rounded-full border-2 border-dashed border-violetNeon/50 animate-spin-slow"></div>
+          <div class="relative w-24 h-24 rounded-full bg-void border border-cyanPulse/50 flex flex-col items-center justify-center overflow-hidden shadow-lg shadow-cyanPulse/20">
+            <div class="w-full h-1 bg-cyanPulse/70 blur-[1px] animate-scan-beam"></div>
+            <span id="scan-countdown" class="font-mono text-2xl font-bold text-cyanPulse">20s</span>
+            <span class="text-[10px] font-mono uppercase text-slate-400">Comprobando</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 id="scan-phase-title" class="font-display font-bold text-lg text-white">Comprobando operación...</h4>
+          <p id="scan-phase-desc" class="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto">
+            Verificando estructura del código de transferencia y consistencia del comprobante.
+          </p>
+        </div>
+
+        <div class="max-w-md mx-auto">
+          <div class="w-full h-2.5 rounded-full bg-void overflow-hidden border border-white/10">
+            <div id="scan-progress-bar" class="h-full w-0 bg-gradient-to-r from-cyanPulse via-violetNeon to-emeraldMint transition-all duration-300"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1.5">
+            <span id="scan-percent">0%</span>
+            <span>Protocolo 20s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso Resultado de Verificación -->
+      <div id="recharge-result-step" class="hidden py-5 text-center space-y-4">
+        <div id="result-icon-wrap" class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl"></div>
+        <h4 id="result-title" class="font-display font-bold text-xl text-white"></h4>
+        <p id="result-message" class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed"></p>
+        <div id="result-details-card" class="p-4 rounded-2xl bg-void/90 border border-white/10 text-left text-xs font-mono space-y-1.5 max-w-md mx-auto"></div>
+        <div class="flex justify-center gap-3 pt-2">
+          <button id="result-retry-btn" type="button" onclick="resetRechargeToForm()" class="hidden px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer">
+            Corregir Datos
+          </button>
+          <button type="button" onclick="closeRechargeModal()" class="px-5 py-2.5 rounded-xl bg-cyanPulse text-void font-display font-bold text-xs hover:bg-cyan-300 cursor-pointer">
+            Listo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: NIVELES VIP -->
+  <div id="vip-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-3xl w-full max-w-lg p-6 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="font-display font-bold text-lg text-white">Niveles VIP & Bonos de Recarga</h3>
+        <button onclick="closeVipModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-2.5 mt-4 text-xs">
+        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between">
+          <div>
+            <div class="font-display font-bold text-slate-200 text-sm">Nivel Estándar</div>
+            <div class="text-slate-400">Recargas acumuladas desde $0 CUP</div>
+          </div>
+          <span class="font-mono text-cyanPulse">Acceso Base</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-400/5 border border-slate-300/20 flex items-center justify-between">
+          <div>
+            <div class="font-display font-bold text-slate-100 text-sm">Nivel Silver</div>
+            <div class="text-slate-400">Recargas acumuladas desde $12,000 CUP</div>
+          </div>
+          <span class="font-mono text-emeraldMint">+5% en ≥ $10k</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amberGold/5 border border-amberGold/25 flex items-center justify-between">
+          <div>
+            <div class="font-display font-bold text-amberGold text-sm">Nivel Gold</div>
+            <div class="text-slate-400">Recargas acumuladas desde $30,000 CUP</div>
+          </div>
+          <span class="font-mono text-amberGold">+10% en ≥ $20k</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-violetNeon/10 border border-violetNeon/30 flex items-center justify-between">
+          <div>
+            <div class="font-display font-bold text-violet-300 text-sm">Nivel Black</div>
+            <div class="text-slate-400">Recargas acumuladas desde $60,000 CUP</div>
+          </div>
+          <span class="font-mono text-violet-300">Prioridad VIP</span>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+        <span class="text-slate-400">Total recargado acumulado:</span>
+        <span id="vip-total-recharged" class="font-mono font-bold text-white">$0 CUP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SOPORTE -->
+  <div id="support-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="font-display font-bold text-lg text-white">Centro de Soporte NEXUS</h3>
+        <button onclick="closeSupportModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 mt-4 text-xs text-slate-300 leading-relaxed">
+        <p>Si necesitas asistencia con una transferencia en CUP, comprobante o línea activa, copia tu resumen de cuenta y compártelo con soporte:</p>
+        <div id="support-summary-box" class="p-3.5 rounded-2xl bg-void border border-white/10 font-mono text-[11px] text-cyanPulse whitespace-pre-line"></div>
+        <button onclick="copySupportSummary()" class="w-full py-2.5 rounded-xl bg-cyanPulse text-void font-display font-bold text-xs hover:bg-cyan-300 transition cursor-pointer">
+          Copiar Resumen de Cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y CATÁLOGO (24 PAÍSES INCLUYENDO CUBA +53, 20 SERVICIOS, $1,250 - $3,500 CUP)
+    // =========================================================================
+    const RECEIVER_CARD = '9224069996492399';
+    const RECEIVER_CARD_FORMATTED = '9224 0699 9649 2399';
+    const MIN_RECHARGE_CUP = 4000;
+    const PRICE_MIN_CUP = 1250;
+    const PRICE_MAX_CUP = 3500;
+    const OTP_WAIT_MS = 180000; // 3 minutos exactos
+    const SCAN_DURATION_MS = 20000; // 20 segundos exactos
+
+    const COUNTRIES = [
+      { id: 'CU', name: 'Cuba', dial: '+53', flag: '🇨🇺', successRate: 97.4, speed: 'Estable' },
+      { id: 'US', name: 'Estados Unidos', dial: '+1', flag: '🇺🇸', successRate: 99.4, speed: 'Rápida' },
+      { id: 'GB', name: 'Reino Unido', dial: '+44', flag: '🇬🇧', successRate: 99.1, speed: 'Rápida' },
+      { id: 'CA', name: 'Canadá', dial: '+1', flag: '🇨🇦', successRate: 98.9, speed: 'Rápida' },
+      { id: 'MX', name: 'México', dial: '+52', flag: '🇲🇽', successRate: 98.5, speed: 'Rápida' },
+      { id: 'BR', name: 'Brasil', dial: '+55', flag: '🇧🇷', successRate: 98.2, speed: 'Rápida' },
+      { id: 'CO', name: 'Colombia', dial: '+57', flag: '🇨🇴', successRate: 98.0, speed: 'Estable' },
+      { id: 'AR', name: 'Argentina', dial: '+54', flag: '🇦🇷', successRate: 97.8, speed: 'Estable' },
+      { id: 'CL', name: 'Chile', dial: '+56', flag: '🇨🇱', successRate: 98.3, speed: 'Rápida' },
+      { id: 'PE', name: 'Perú', dial: '+51', flag: '+51', flag: '🇵🇪', successRate: 97.9, speed: 'Estable' },
+      { id: 'ES', name: 'España', dial: '+34', flag: '🇪🇸', successRate: 99.0, speed: 'Rápida' },
+      { id: 'DE', name: 'Alemania', dial: '+49', flag: '🇩🇪', successRate: 99.2, speed: 'Rápida' },
+      { id: 'FR', name: 'Francia', dial: '+33', flag: '🇫🇷', successRate: 98.8, speed: 'Rápida' },
+      { id: 'IT', name: 'Italia', dial: '+39', flag: '🇮🇹', successRate: 98.4, speed: 'Estable' },
+      { id: 'NL', name: 'Países Bajos', dial: '+31', flag: '🇳🇱', successRate: 99.0, speed: 'Rápida' },
+      { id: 'TR', name: 'Turquía', dial: '+90', flag: '🇹🇷', successRate: 97.6, speed: 'Estable' },
+      { id: 'RU', name: 'Rusia', dial: '+7', flag: '🇷🇺', successRate: 97.5, speed: 'Estable' },
+      { id: 'IN', name: 'India', dial: '+91', flag: '🇮🇳', successRate: 98.1, speed: 'Rápida' },
+      { id: 'ID', name: 'Indonesia', dial: '+62', flag: '🇮🇩', successRate: 98.4, speed: 'Rápida' },
+      { id: 'PH', name: 'Filipinas', dial: '+63', flag: '🇵🇭', successRate: 98.2, speed: 'Rápida' },
+      { id: 'VN', name: 'Vietnam', dial: '+84', flag: '🇻🇳', successRate: 97.7, speed: 'Estable' },
+      { id: 'AE', name: 'Emiratos Árabes', dial: '+971', flag: '🇦🇪', successRate: 98.6, speed: 'Rápida' },
+      { id: 'MA', name: 'Marruecos', dial: '+212', flag: '🇲🇦', successRate: 97.3, speed: 'Estable' },
+      { id: 'EG', name: 'Egipto', dial: '+20', flag: '🇪🇬', successRate: 97.5, speed: 'Estable' }
+    ];
+
+    const SERVICES = [
+      { id: 'whatsapp', name: 'WhatsApp', tag: 'Popular', color: '#25D366', base: 2100 },
+      { id: 'telegram', name: 'Telegram', tag: 'Rápido', color: '#2AABEE', base: 1650 },
+      { id: 'openai', name: 'OpenAI / ChatGPT', tag: 'IA', color: '#10B981', base: 2450 },
+      { id: 'google', name: 'Google / Gmail', tag: 'Cuenta', color: '#EA4335', base: 1850 },
+      { id: 'tiktok', name: 'TikTok', tag: 'Social', color: '#FF0050', base: 1750 },
+      { id: 'instagram', name: 'Instagram', tag: 'Social', color: '#E1306C', base: 1700 },
+      { id: 'facebook', name: 'Facebook', tag: 'Social', color: '#1877F2', base: 1600 },
+      { id: 'x_twitter', name: 'X (Twitter)', tag: 'Social', color: '#E2E8F0', base: 1650 },
+      { id: 'paypal', name: 'PayPal', tag: 'Finanzas', color: '#0070BA', base: 2950 },
+      { id: 'netflix', name: 'Netflix', tag: 'Streaming', color: '#E50914', base: 2200 },
+      { id: 'amazon', name: 'Amazon', tag: 'Compras', color: '#FF9900', base: 2150 },
+      { id: 'discord', name: 'Discord', tag: 'Comunidad', color: '#5865F2', base: 1500 },
+      { id: 'steam', name: 'Steam', tag: 'Gaming', color: '#66C0F4', base: 1800 },
+      { id: 'spotify', name: 'Spotify', tag: 'Audio', color: '#1DB954', base: 1450 },
+      { id: 'uber', name: 'Uber', tag: 'Movilidad', color: '#00F0FF', base: 1950 },
+      { id: 'binance', name: 'Binance', tag: 'Cripto', color: '#F3BA2F', base: 3100 },
+      { id: 'mercadolibre', name: 'Mercado Libre', tag: 'Comercio', color: '#FFE600', base: 1900 },
+      { id: 'linkedin', name: 'LinkedIn', tag: 'Profesional', color: '#0A66C2', base: 2050 },
+      { id: 'apple', name: 'Apple ID', tag: 'iOS / iCloud', color: '#A855F7', base: 2550 },
+      { id: 'kwai', name: 'Kwai', tag: 'Video', color: '#FF6B00', base: 1350 }
+    ];
+
+    // =========================================================================
+    // ESTADO PERSISTENTE EN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nexus_number_cup_state_v1';
+
+    const defaultState = {
+      balanceCup: 0,
+      totalRechargedCup: 0,
+      selectedCountryId: 'CU',
+      rentalMode: 'single', // 'single' | 'multi'
+      onlyFavorites: false,
+      favorites: ['CU:whatsapp', 'US:telegram', 'US:openai'],
+      usedTxCodes: [],
+      orders: [],
+      history: [],
+      soundEnabled: true
+    };
+
+    let state = loadState();
+    let currentScreenshotDataUrl = null;
+    let currentScreenshotName = '';
+    let scanIntervalId = null;
+    let scanTimeoutId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // =========================================================================
+    // CÁLCULO DE PRECIOS ($1,250 - $3,500 CUP) Y NIVELES VIP
+    // =========================================================================
+    function getServicePriceCup(countryId, serviceId) {
+      const countryIndex = COUNTRIES.findIndex(c => c.id === countryId);
+      const service = SERVICES.find(s => s.id === serviceId) || SERVICES[0];
+      const regionOffset = ((countryIndex * 95) % 650) - 250; // variación determinista entre -250 y +400
+      let price = service.base + regionOffset;
+      if (state.rentalMode === 'multi') {
+        price = Math.round((price * 1.25) / 50) * 50;
+      } else {
+        price = Math.round(price / 50) * 50;
+      }
+      return Math.max(PRICE_MIN_CUP, Math.min(PRICE_MAX_CUP, price));
+    }
+
+    function getVipTier(totalRecharged) {
+      if (totalRecharged >= 60000) return { name: 'Black', badgeClass: 'text-violet-300', pill: 'NIVEL BLACK' };
+      if (totalRecharged >= 30000) return { name: 'Gold', badgeClass: 'text-amberGold', pill: 'NIVEL GOLD' };
+      if (totalRecharged >= 12000) return { name: 'Silver', badgeClass: 'text-slate-200', pill: 'NIVEL SILVER' };
+      return { name: 'Estándar', badgeClass: 'text-cyanPulse', pill: 'NIVEL ESTÁNDAR' };
+    }
+
+    function calculateBonusCup(amount) {
+      if (amount >= 20000) return Math.round(amount * 0.10);
+      if (amount >= 10000) return Math.round(amount * 0.05);
+      return 0;
+    }
+
+    function formatCup(num) {
+      return '$' + Number(num || 0).toLocaleString('es-ES') + ' CUP';
+    }
+
+    // =========================================================================
+    // SONIDOS SINTETIZADOS (WEB AUDIO API) & CONFETI
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(freq = 660, duration = 0.12, type = 'sine', gainVal = 0.06) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateSoundIcon();
+      showToast(state.soundEnabled ? 'Efectos de sonido activados' : 'Sonido silenciado', 'info');
+    }
+
+    function updateSoundIcon() {
+      const onEl = document.getElementById('sound-icon-on');
+      const offEl = document.getElementById('sound-icon-off');
+      if (state.soundEnabled) {
+        onEl.classList.remove('hidden');
+        offEl.classList.add('hidden');
+      } else {
+        onEl.classList.add('hidden');
+        offEl.classList.remove('hidden');
+      }
+    }
+
+    function launchConfetti(count = 42) {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#00F0FF', '#8B5CF6', '#10B981', '#F59E0B', '#F43F5E'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.width = (6 + Math.random() * 7) + 'px';
+        piece.style.height = (10 + Math.random() * 10) + 'px';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty('--dur', (1.8 + Math.random() * 1.4) + 's');
+        piece.style.setProperty('--delay', (Math.random() * 0.35) + 's');
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emeraldMint/50 bg-panel2 text-emeraldMint',
+        error: 'border-roseAlert/50 bg-panel2 text-roseAlert',
+        warning: 'border-amberGold/50 bg-panel2 text-amberGold',
+        info: 'border-cyanPulse/40 bg-panel2 text-cyanPulse'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-medium animate-pop-in ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // MASCOTA NEXI & INTERFAZ PRINCIPAL
+    // =========================================================================
+    function setNexiMood(mood, text) {
+      const eyes = document.getElementById('nexi-eyes');
+      const mouth = document.getElementById('nexi-mouth');
+      const msg = document.getElementById('nexi-message');
+      if (text) msg.innerHTML = text;
+
+      if (mood === 'happy') {
+        eyes.innerHTML = `<path d="M27 37 Q31 32 35 37" stroke="#00F0FF" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M45 37 Q49 32 53 37" stroke="#00F0FF" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+        mouth.setAttribute('d', 'M31 46 Q40 55 49 46');
+        mouth.setAttribute('stroke', '#10B981');
+      } else if (mood === 'scanning') {
+        eyes.innerHTML = `<circle cx="31" cy="37" r="5" fill="#F59E0B"/><circle cx="49" cy="37" r="5" fill="#F59E0B"/>`;
+        mouth.setAttribute('d', 'M35 49 Q40 46 45 49');
+        mouth.setAttribute('stroke', '#F59E0B');
+      } else {
+        eyes.innerHTML = `<circle cx="31" cy="37" r="4.5" fill="#00F0FF"/><circle cx="49" cy="37" r="4.5" fill="#00F0FF"/>`;
+        mouth.setAttribute('d', 'M32 47 Q40 53 48 47');
+        mouth.setAttribute('stroke', '#10B981');
+      }
+    }
+
+    function renderHeaderAndHero() {
+      const vip = getVipTier(state.totalRechargedCup);
+      document.getElementById('header-balance').textContent = formatCup(state.balanceCup);
+      document.getElementById('hero-balance').textContent = formatCup(state.balanceCup);
+      document.getElementById('header-vip-badge').textContent = vip.name;
+      document.getElementById('hero-vip-pill').textContent = vip.pill;
+
+      const activeCount = state.orders.filter(o => o.status === 'pending').length;
+      document.getElementById('active-orders-badge').textContent = activeCount;
+    }
+
+    function copyCardNumber() {
+      navigator.clipboard?.writeText(RECEIVER_CARD).catch(() => {});
+      playTone(880, 0.09, 'sine', 0.05);
+      showToast('Tarjeta 9224069996492399 copiada sin espacios', 'success');
+    }
+
+    // =========================================================================
+    // CATÁLOGO: PAÍSES & SERVICIOS
+    // =========================================================================
+    function renderCountries() {
+      const grid = document.getElementById('countries-grid');
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const selected = COUNTRIES.find(c => c.id === state.selectedCountryId) || COUNTRIES[0];
+      document.getElementById('selected-country-label').textContent = `${selected.flag} ${selected.name} (${selected.dial})`;
+
+      const filtered = COUNTRIES.filter(c =>
+        !query ||
+        c.name.toLowerCase().includes(query) ||
+        c.dial.toLowerCase().includes(query) ||
+        c.id.toLowerCase().includes(query)
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400">No se encontraron países con ese filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const active = c.id === state.selectedCountryId;
+        return `
+          <button type="button" onclick="selectCountry('${c.id}')" class="p-3 rounded-2xl border text-left transition cursor-pointer ${
+            active
+              ? 'bg-cyanPulse/12 border-cyanPulse shadow-md shadow-cyanPulse/10'
+              : 'bg-void/65 border-white/10 hover:border-white/25'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-xl leading-none">${c.flag}</span>
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white/5 text-slate-300">${c.dial}</span>
+            </div>
+            <div class="font-display font-semibold text-xs sm:text-sm text-white mt-2 truncate">${c.name}</div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+              <span class="text-emeraldMint font-mono">${c.successRate}%</span>
+              <span>${c.speed}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCountry(countryId) {
+      state.selectedCountryId = countryId;
+      saveState();
+      playTone(620, 0.07, 'triangle', 0.04);
+      renderCountries();
+      renderServices();
+    }
+
+    function setRentalMode(mode) {
+      state.rentalMode = mode;
+      saveState();
+      const singleBtn = document.getElementById('mode-single-btn');
+      const multiBtn = document.getElementById('mode-multi-btn');
+      if (mode === 'single') {
+        singleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyanPulse text-void transition cursor-pointer';
+        multiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+      } else {
+        multiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-violetNeon text-white transition cursor-pointer';
+        singleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+      }
+      renderServices();
+    }
+
+    function toggleOnlyFavorites() {
+      state.onlyFavorites = !state.onlyFavorites;
+      saveState();
+      const btn = document.getElementById('only-fav-btn');
+      btn.classList.toggle('border-amberGold', state.onlyFavorites);
+      btn.classList.toggle('bg-amberGold/10', state.onlyFavorites);
+      renderCatalog();
+    }
+
+    function toggleFavorite(serviceId, ev) {
+      ev.stopPropagation();
+      const key = `${state.selectedCountryId}:${serviceId}`;
+      const idx = state.favorites.indexOf(key);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast('Quitado de favoritos', 'info');
+      } else {
+        state.favorites.push(key);
+        playTone(760, 0.08, 'sine', 0.05);
+        showToast('Guardado en favoritos', 'success');
+      }
+      saveState();
+      renderServices();
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const country = COUNTRIES.find(c => c.id === state.selectedCountryId) || COUNTRIES[0];
+
+      const list = SERVICES.filter(s => {
+        const key = `${country.id}:${s.id}`;
+        const matchesFav = !state.onlyFavorites || state.favorites.includes(key);
+        const matchesQuery = !query ||
+          s.name.toLowerCase().includes(query) ||
+          s.tag.toLowerCase().includes(query) ||
+          country.name.toLowerCase().includes(query);
+        return matchesFav && matchesQuery;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">No hay servicios que coincidan con el filtro actual.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const price = getServicePriceCup(country.id, s.id);
+        const isFav = state.favorites.includes(`${country.id}:${s.id}`);
+        const canAfford = state.balanceCup >= price;
+        return `
+          <div class="p-4 rounded-2xl bg-void/75 border border-white/10 hover:border-cyanPulse/40 transition flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm border border-white/10" style="background: ${s.color}18; color: ${s.color}">
+                  ${s.name.slice(0, 2).toUpperCase()}
+                </div>
+                <button type="button" onclick="toggleFavorite('${s.id}', event)" class="text-base leading-none cursor-pointer ${isFav ? 'text-amberGold' : 'text-slate-600 hover:text-slate-300'}" title="Favorito">
+                  ★
+                </button>
+              </div>
+              <h3 class="font-display font-bold text-sm sm:text-base text-white mt-3">${s.name}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 text-slate-300">${country.flag} ${country.name}</span>
+                <span class="text-[11px] text-slate-400">${s.tag}</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] uppercase text-slate-400">${state.rentalMode === 'multi' ? 'Renta Extendida' : '1 SMS'}</div>
+                <div class="font-mono font-bold text-sm sm:text-base text-cyanPulse">${formatCup(price)}</div>
+              </div>
+              <button type="button" onclick="purchaseNumber('${s.id}')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs transition cursor-pointer ${
+                canAfford
+                  ? 'bg-cyanPulse text-void hover:bg-cyan-300 shadow-md shadow-cyanPulse/15'
+                  : 'bg-white/10 text-slate-200 hover:bg-white/15'
+              }">
+                ${canAfford ? 'Comprar' : 'Recargar'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCatalog() {
+      renderCountries();
+      renderServices();
+    }
+
+    // =========================================================================
+    // COMPRA DE NÚMERO Y RECEPCIÓN DE CÓDIGO SMS (3 MINUTOS)
+    // =========================================================================
+    function generatePhoneNumber(country) {
+      const randDigits = (len) => Array.from({ length: len }, () => Math.floor(Math.random() * 10)).join('');
+      if (country.id === 'CU') {
+        const prefixes = ['52', '53', '54', '55', '56', '58', '59', '63'];
+        const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+        return `+53 ${p} ${randDigits(6)}`;
+      }
+      if (country.dial === '+1') {
+        return `+1 (${200 + Math.floor(Math.random() * 750)}) ${randDigits(3)}-${randDigits(4)}`;
+      }
+      return `${country.dial} ${randDigits(3)} ${randDigits(3)} ${randDigits(3)}`;
+    }
+
+    function generateOtpCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function purchaseNumber(serviceId) {
+      const country = COUNTRIES.find(c => c.id === state.selectedCountryId) || COUNTRIES[0];
+      const service = SERVICES.find(s => s.id === serviceId) || SERVICES[0];
+      const price = getServicePriceCup(country.id, service.id);
+
+      if (state.balanceCup < price) {
+        playTone(260, 0.16, 'sawtooth', 0.05);
+        showToast(`Saldo insuficiente (${formatCup(price)} requeridos). Recarga desde $4,000 CUP.`, 'warning');
+        openRechargeModal(Math.max(MIN_RECHARGE_CUP, price));
+        return;
+      }
+
+      state.balanceCup -= price;
+      const now = Date.now();
+      const order = {
+        id: 'ORD-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        countryId: country.id,
+        countryName: country.name,
+        countryFlag: country.flag,
+        serviceId: service.id,
+        serviceName: service.name,
+        phoneNumber: generatePhoneNumber(country),
+        priceCup: price,
+        mode: state.rentalMode,
+        createdAt: now,
+        deliverAt: now + OTP_WAIT_MS,
+        status: 'pending', // 'pending' | 'completed' | 'cancelled'
+        otpCode: generateOtpCode()
+      };
+
+      state.orders.unshift(order);
+      state.history.unshift({
+        id: 'TX-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        type: 'purchase',
+        title: `${service.name} (${country.flag} ${country.name})`,
+        subtitle: `Número ${order.phoneNumber}`,
+        amountCup: -price,
+        createdAt: now,
+        status: 'Descontado'
+      });
+
+      saveState();
+      playTone(720, 0.12, 'sine', 0.06);
+      setNexiMood('scanning', `Línea <strong class="text-cyanPulse">${order.phoneNumber}</strong> asignada para <strong class="text-white">${service.name}</strong>. Sincronizando recepción de SMS...`);
+      showToast(`Número adquirido por ${formatCup(price)}`, 'success');
+      renderHeaderAndHero();
+      renderServices();
+      switchTab('orders');
+    }
+
+    function cancelOrder(orderId) {
+      const idx = state.orders.findIndex(o => o.id === orderId);
+      if (idx < 0) return;
+      const order = state.orders[idx];
+      if (order.status !== 'pending') return;
+
+      order.status = 'cancelled';
+      state.balanceCup += order.priceCup;
+
+      state.history.unshift({
+        id: 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        type: 'refund',
+        title: `Reembolso: ${order.serviceName} (${order.countryFlag})`,
+        subtitle: `Cancelación de línea ${order.phoneNumber}`,
+        amountCup: order.priceCup,
+        createdAt: Date.now(),
+        status: 'Reembolsado'
+      });
+
+      saveState();
+      playTone(520, 0.12, 'triangle', 0.05);
+      setNexiMood('happy', `Reembolso de <strong class="text-emeraldMint">${formatCup(order.priceCup)}</strong> devuelto al instante a tu saldo.`);
+      showToast(`Reembolsado ${formatCup(order.priceCup)} a tu billetera`, 'success');
+      renderHeaderAndHero();
+      renderServices();
+      renderOrders();
+      renderHistory();
+    }
+
+    function copyText(text, label = 'Copiado') {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      playTone(840, 0.08, 'sine', 0.05);
+      showToast(`${label}: ${text}`, 'success');
+    }
+
+    function tickOrders() {
+      let changed = false;
+      const now = Date.now();
+      state.orders.forEach(order => {
+        if (order.status === 'pending' && now >= order.deliverAt) {
+          order.status = 'completed';
+          changed = true;
+          playTone(980, 0.18, 'sine', 0.07);
+          launchConfetti(28);
+          setNexiMood('happy', `¡Código SMS recibido para <strong class="text-emeraldMint">${order.phoneNumber}</strong>! Ya puedes copiarlo en Mis Números.`);
+          showToast(`Código SMS listo para ${order.phoneNumber}: ${order.otpCode}`, 'success');
+        }
+      });
+      if (changed) {
+        saveState();
+        renderHeaderAndHero();
+      }
+      if (!document.getElementById('view-orders').classList.contains('hidden')) {
+        renderOrders();
+      }
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('orders-list');
+      if (!state.orders.length) {
+        container.innerHTML = `
+          <div class="col-span-full py-10 text-center space-y-2">
+            <p class="text-sm text-slate-300 font-medium">Aún no has adquirido ningún número virtual</p>
+            <p class="text-xs text-slate-400">Ve al catálogo, selecciona un país y servicio desde $1,250 CUP y comienza.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const now = Date.now();
+      container.innerHTML = state.orders.map(order => {
+        const remainingMs = Math.max(0, order.deliverAt - now);
+        const totalSec = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = String(totalSec % 60).padStart(2, '0');
+        const progressPct = order.status === 'completed'
+          ? 100
+          : Math.min(100, Math.max(2, Math.round(((OTP_WAIT_MS - remainingMs) / OTP_WAIT_MS) * 100)));
+
+        let badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-amberGold/15 text-amberGold border border-amberGold/30">Esperando SMS</span>`;
+        if (order.status === 'completed') {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emeraldMint/15 text-emeraldMint border border-emeraldMint/30">SMS Recibido</span>`;
+        } else if (order.status === 'cancelled') {
+          badge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-700/40 text-slate-400 border border-white/10">Cancelado / Reembolsado</span>`;
+        }
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-void/80 border border-white/10 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">${order.countryFlag}</span>
+                  <span class="font-display font-bold text-sm sm:text-base text-white">${order.serviceName}</span>
+                  <span class="text-[11px] text-slate-400">• ${order.countryName}</span>
+                </div>
+                <div class="text-[11px] font-mono text-slate-500 mt-0.5">${order.id} • ${formatCup(order.priceCup)}</div>
+              </div>
+              ${badge}
+            </div>
+
+            <div class="p-3 rounded-xl bg-panel2 border border-white/10 flex items-center justify-between gap-2">
+              <span class="font-mono text-sm sm:text-base font-bold text-cyanPulse tracking-wide">${order.phoneNumber}</span>
+              <button type="button" onclick="copyText('${order.phoneNumber}', 'Número copiado')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-slate-200 cursor-pointer">
+                Copiar
+              </button>
+            </div>
+
+            ${order.status === 'pending' ? `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-300 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyanPulse animate-ping"></span>
+                    Sincronizando línea con red móvil...
+                  </span>
+                  <span class="font-mono font-bold text-amberGold">${mins}:${secs}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-panel overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-cyanPulse to-violetNeon transition-all duration-500" style="width:${progressPct}%"></div>
+                </div>
+                <div class="flex justify-end pt-1">
+                  <button type="button" onclick="cancelOrder('${order.id}')" class="px-3 py-1.5 rounded-xl bg-roseAlert/10 hover:bg-roseAlert/20 border border-roseAlert/30 text-roseAlert text-xs font-semibold transition cursor-pointer">
+                    Cancelar y Reembolsar ${formatCup(order.priceCup)}
+                  </button>
+                </div>
+              </div>
+            ` : order.status === 'completed' ? `
+              <div class="p-3.5 rounded-xl bg-emeraldMint/10 border border-emeraldMint/30 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[10px] uppercase tracking-wider text-emeraldMint font-semibold">Código de Verificación OTP</div>
+                  <div class="font-mono text-2xl font-bold tracking-widest text-white mt-0.5">${order.otpCode}</div>
+                </div>
+                <button type="button" onclick="copyText('${order.otpCode}', 'Código OTP copiado')" class="px-3.5 py-2 rounded-xl bg-emeraldMint text-void font-display font-bold text-xs hover:opacity-95 cursor-pointer">
+                  Copiar Código
+                </button>
+              </div>
+            ` : `
+              <p class="text-xs text-slate-400">Esta línea fue cancelada y su importe (${formatCup(order.priceCup)}) regresó a tu saldo.</p>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // RECARGA DE SALDO, VALIDACIÓN TRANSFERMÓVIL / ENZONA Y ESCÁNER 20 SEGUNDOS
+    // =========================================================================
+    function openRechargeModal(prefillAmount = null) {
+      resetRechargeToForm();
+      if (prefillAmount && Number(prefillAmount) >= MIN_RECHARGE_CUP) {
+        document.getElementById('recharge-amount').value = Number(prefillAmount);
+      }
+      updateRechargePreview();
+      const modal = document.getElementById('recharge-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRechargeModal() {
+      clearScanTimers();
+      const modal = document.getElementById('recharge-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setQuickAmount(val) {
+      document.getElementById('recharge-amount').value = val;
+      playTone(640, 0.06, 'sine', 0.04);
+      updateRechargePreview();
+    }
+
+    function updateRechargePreview() {
+      const raw = Number(document.getElementById('recharge-amount').value || 0);
+      const bonus = raw >= MIN_RECHARGE_CUP ? calculateBonusCup(raw) : 0;
+      const preview = document.getElementById('recharge-bonus-preview');
+      if (bonus > 0) {
+        preview.textContent = `Bono extra: +${formatCup(bonus)} (Total: ${formatCup(raw + bonus)})`;
+      } else {
+        preview.textContent = raw >= MIN_RECHARGE_CUP ? 'Sin bono extra en este monto' : 'Mínimo $4,000 CUP';
+      }
+    }
+
+    function handleScreenshotChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecciona una imagen válida (PNG, JPG o WEBP)', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentScreenshotDataUrl = reader.result;
+        currentScreenshotName = file.name;
+        document.getElementById('screenshot-placeholder').classList.add('hidden');
+        const box = document.getElementById('screenshot-preview-box');
+        box.classList.remove('hidden');
+        document.getElementById('screenshot-preview-img').src = currentScreenshotDataUrl;
+        document.getElementById('screenshot-filename').textContent = file.name;
+        playTone(700, 0.08, 'sine', 0.05);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetRechargeToForm() {
+      clearScanTimers();
+      document.getElementById('recharge-form-step').classList.remove('hidden');
+      document.getElementById('recharge-scan-step').classList.add('hidden');
+      document.getElementById('recharge-result-step').classList.add('hidden');
+      document.getElementById('result-retry-btn').classList.add('hidden');
+      currentScreenshotDataUrl = null;
+      currentScreenshotName = '';
+      document.getElementById('recharge-tx-code').value = '';
+      const fileInput = document.getElementById('recharge-screenshot');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('screenshot-placeholder').classList.remove('hidden');
+      document.getElementById('screenshot-preview-box').classList.add('hidden');
+    }
+
+    function clearScanTimers() {
+      if (scanIntervalId) {
+        clearInterval(scanIntervalId);
+        scanIntervalId = null;
+      }
+      if (scanTimeoutId) {
+        clearTimeout(scanTimeoutId);
+        scanTimeoutId = null;
+      }
+    }
+
+    // Detecta si el código corresponde a formato válido de Transfermóvil o Enzona
+    function detectGatewayFormat(rawCode) {
+      const code = (rawCode || '').trim().toUpperCase();
+      // Formatos aceptados para Transfermóvil o Enzona (ej: TM-123456, TRF123456, ENZ-123456, EZ123456 o códigos alfanuméricos de 6 a 24 caracteres)
+      const transfermovilRegex = /^(TM|TRF|TRANSF|MOVIL)[-_\s]?[A-Z0-9]{5,20}$/;
+      const enzonaRegex = /^(ENZ|EZ|EN)[-_\s]?[A-Z0-9]{5,20}$/;
+      const genericValidCode = /^[A-Z0-9]{2,6}[-_\s]?[A-Z0-9]{4,18}$/;
+
+      if (transfermovilRegex.test(code)) return { valid: true, gateway: 'Transfermóvil', normalized: code };
+      if (enzonaRegex.test(code)) return { valid: true, gateway: 'Enzona', normalized: code };
+      if (genericValidCode.test(code) && code.replace(/[^A-Z0-9]/g, '').length >= 6) {
+        const gateway = code.startsWith('E') ? 'Enzona' : 'Transfermóvil';
+        return { valid: true, gateway, normalized: code };
+      }
+      return { valid: false, gateway: null, normalized: code };
+    }
+
+    function startVerificationScan() {
+      const amount = Number(document.getElementById('recharge-amount').value || 0);
+      const txCodeRaw = document.getElementById('recharge-tx-code').value || '';
+
+      if (!Number.isFinite(amount) || amount < MIN_RECHARGE_CUP) {
+        playTone(250, 0.16, 'sawtooth', 0.05);
+        showToast(`El monto mínimo de recarga es ${formatCup(MIN_RECHARGE_CUP)}`, 'error');
+        return;
+      }
+
+      if (!txCodeRaw.trim()) {
+        playTone(250, 0.16, 'sawtooth', 0.05);
+        showToast('Ingresa el código de transferencia de Transfermóvil o Enzona', 'error');
+        return;
+      }
+
+      if (!currentScreenshotDataUrl) {
+        playTone(250, 0.16, 'sawtooth', 0.05);
+        showToast('Debes adjuntar la captura de pantalla del comprobante', 'error');
+        return;
+      }
+
+      // Mostrar escáner animado de 20 segundos
+      document.getElementById('recharge-form-step').classList.add('hidden');
+      document.getElementById('recharge-scan-step').classList.remove('hidden');
+      document.getElementById('recharge-result-step').classList.add('hidden');
+
+      setNexiMood('scanning', 'Comprobando código de transferencia y comprobante de pago...');
+      playTone(540, 0.12, 'sine', 0.05);
+
+      const startedAt = Date.now();
+      const countdownEl = document.getElementById('scan-countdown');
+      const barEl = document.getElementById('scan-progress-bar');
+      const pctEl = document.getElementById('scan-percent');
+      const phaseTitleEl = document.getElementById('scan-phase-title');
+      const phaseDescEl = document.getElementById('scan-phase-desc');
+
+      const updateScanUi = () => {
+        const elapsed = Date.now() - startedAt;
+        const remainingSec = Math.max(0, Math.ceil((SCAN_DURATION_MS - elapsed) / 1000));
+        const pct = Math.min(100, Math.round((elapsed / SCAN_DURATION_MS) * 100));
+
+        countdownEl.textContent = `${remainingSec}s`;
+        barEl.style.width = `${pct}%`;
+        pctEl.textContent = `${pct}%`;
+
+        if (pct < 35) {
+          phaseTitleEl.textContent = 'Comprobando formato del código...';
+          phaseDescEl.textContent = 'Analizando estructura de referencia de Transfermóvil o Enzona.';
+        } else if (pct < 75) {
+          phaseTitleEl.textContent = 'Comprobando captura y monto...';
+          phaseDescEl.textContent = `Contrastando comprobante adjunto con el monto declarado de ${formatCup(amount)}.`;
+        } else {
+          phaseTitleEl.textContent = 'Finalizando verificación...';
+          phaseDescEl.textContent = 'Preparando acreditación de saldo y registro de auditoría.';
+        }
+      };
+
+      updateScanUi();
+      scanIntervalId = setInterval(() => {
+        updateScanUi();
+        playTone(620 + Math.random() * 140, 0.05, 'sine', 0.025);
+      }, 500);
+
+      scanTimeoutId = setTimeout(() => {
+        clearScanTimers();
+        finishVerificationScan(amount, txCodeRaw);
+      }, SCAN_DURATION_MS);
+    }
+
+    function finishVerificationScan(amount, txCodeRaw) {
+      const check = detectGatewayFormat(txCodeRaw);
+      const alreadyUsed = state.usedTxCodes.includes(check.normalized);
+
+      document.getElementById('recharge-scan-step').classList.add('hidden');
+      document.getElementById('recharge-result-step').classList.remove('hidden');
+
+      const iconWrap = document.getElementById('result-icon-wrap');
+      const titleEl = document.getElementById('result-title');
+      const msgEl = document.getElementById('result-message');
+      const detailsEl = document.getElementById('result-details-card');
+      const retryBtn = document.getElementById('result-retry-btn');
+
+      if (!check.valid || alreadyUsed) {
+        playTone(240, 0.22, 'sawtooth', 0.06);
+        setNexiMood('happy', 'El código ingresado no pudo validarse. Revisa el formato de Transfermóvil o Enzona.');
+        iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl bg-roseAlert/15 text-roseAlert border border-roseAlert/35';
+        iconWrap.textContent = '✕';
+        titleEl.textContent = alreadyUsed ? 'Código Ya Registrado' : 'Formato de Código No Válido';
+        msgEl.textContent = alreadyUsed
+          ? 'Este código de transferencia ya fue utilizado anteriormente en el sistema.'
+          : 'El código no coincide con el formato esperado para Transfermóvil o Enzona. Verifica e inténtalo de nuevo.';
+        detailsEl.innerHTML = `
+          <div><span class="text-slate-400">Código ingresado:</span> <span class="text-roseAlert">${escapeHtml(txCodeRaw.toUpperCase())}</span></div>
+          <div><span class="text-slate-400">Monto indicado:</span> <span class="text-white">${formatCup(amount)}</span></div>
+          <div><span class="text-slate-400">Estado:</span> <span class="text-roseAlert">No acreditado</span></div>
+        `;
+        retryBtn.classList.remove('hidden');
+        return;
+      }
+
+      // Éxito: acreditar saldo + bono si aplica
+      const bonus = calculateBonusCup(amount);
+      const totalCredit = amount + bonus;
+      state.balanceCup += totalCredit;
+      state.totalRechargedCup += amount;
+      state.usedTxCodes.push(check.normalized);
+
+      const txRecordId = 'DEP-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      state.history.unshift({
+        id: txRecordId,
+        type: 'recharge',
+        title: `Recarga ${check.gateway} (${check.normalized})`,
+        subtitle: bonus > 0 ? `Base ${formatCup(amount)} + Bono ${formatCup(bonus)}` : `Comprobante: ${currentScreenshotName || 'Adjunto'}`,
+        amountCup: totalCredit,
+        createdAt: Date.now(),
+        status: 'Acreditado'
+      });
+
+      saveState();
+      playTone(880, 0.14, 'sine', 0.07);
+      setTimeout(() => playTone(1174, 0.18, 'sine', 0.07), 120);
+      launchConfetti(48);
+      setNexiMood('happy', `¡Saldo acreditado! Se sumaron <strong class="text-emeraldMint">${formatCup(totalCredit)}</strong> a tu cuenta.`);
+
+      iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-2xl bg-emeraldMint/15 text-emeraldMint border border-emeraldMint/35';
+      iconWrap.textContent = '✓';
+      titleEl.textContent = '¡Saldo Acreditado Exitosamente!';
+      msgEl.textContent = `Operación validada mediante ${check.gateway}. Un operador supervisará el comprobante y el monto registrado para el respaldo de tu cuenta.`;
+      detailsEl.innerHTML = `
+        <div><span class="text-slate-400">Pasarela:</span> <span class="text-cyanPulse">${check.gateway}</span></div>
+        <div><span class="text-slate-400">Código:</span> <span class="text-white">${check.normalized}</span></div>
+        <div><span class="text-slate-400">Monto base:</span> <span class="text-white">${formatCup(amount)}</span></div>
+        <div><span class="text-slate-400">Bono extra:</span> <span class="text-emeraldMint">+${formatCup(bonus)}</span></div>
+        <div><span class="text-slate-400">Nuevo saldo:</span> <span class="text-cyanPulse font-bold">${formatCup(state.balanceCup)}</span></div>
+      `;
+      retryBtn.classList.add('hidden');
+
+      renderHeaderAndHero();
+      renderServices();
+      renderHistory();
+    }
+
+    // =========================================================================
+    // HISTORIAL, PESTAÑAS Y MODALES AUXILIARES
+    // =========================================================================
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      if (!state.history.length) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Todavía no hay movimientos registrados en tu cuenta.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.history.map(item => {
+        const positive = item.amountCup >= 0;
+        const dateStr = new Date(item.createdAt).toLocaleString('es-ES', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        return `
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-void/75 border border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[11px] text-slate-500">${item.id}</span>
+                <span class="font-display font-semibold text-xs sm:text-sm text-white">${escapeHtml(item.title)}</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.subtitle)} • ${dateStr}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-mono font-bold text-sm ${positive ? 'text-emeraldMint' : 'text-roseAlert'}">
+                ${positive ? '+' : ''}${formatCup(item.amountCup)}
+              </div>
+              <div class="text-[11px] text-slate-400">${item.status}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabName) {
+      const views = {
+        catalog: document.getElementById('view-catalog'),
+        orders: document.getElementById('view-orders'),
+        history: document.getElementById('view-history')
+      };
+      const tabs = {
+        catalog: document.getElementById('tab-catalog'),
+        orders: document.getElementById('tab-orders'),
+        history: document.getElementById('tab-history')
+      };
+
+      Object.keys(views).forEach(k => {
+        views[k].classList.toggle('hidden', k !== tabName);
+        if (k === tabName) {
+          tabs[k].className = 'tab-btn px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm bg-cyanPulse text-void transition flex items-center gap-2 cursor-pointer';
+        } else {
+          tabs[k].className = 'tab-btn px-4 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm text-slate-300 hover:text-white transition flex items-center gap-2 cursor-pointer';
+        }
+      });
+
+      document.getElementById('catalog-toolbar').classList.toggle('hidden', tabName !== 'catalog');
+      if (tabName === 'orders') renderOrders();
+      if (tabName === 'history') renderHistory();
+    }
+
+    function openVipModal() {
+      document.getElementById('vip-total-recharged').textContent = formatCup(state.totalRechargedCup);
+      const m = document.getElementById('vip-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeVipModal() {
+      const m = document.getElementById('vip-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openSupportModal() {
+      const vip = getVipTier(state.totalRechargedCup);
+      const lastOrder = state.orders[0];
+      const box = document.getElementById('support-summary-box');
+      box.textContent = [
+        `Plataforma: NEXUS NUMBER (CUP)`,
+        `Saldo actual: ${formatCup(state.balanceCup)}`,
+        `Nivel VIP: ${vip.name}`,
+        `Tarjeta recargas: ${RECEIVER_CARD_FORMATTED}`,
+        lastOrder ? `Última orden: ${lastOrder.id} (${lastOrder.phoneNumber})` : `Última orden: Ninguna`
+      ].join('\n');
+
+      const m = document.getElementById('support-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSupportModal() {
+      const m = document.getElementById('support-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copySupportSummary() {
+      const txt = document.getElementById('support-summary-box').textContent;
+      copyText(txt, 'Resumen copiado');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // EFECTO 3D HOLOGRÁFICO Y CANVAS DE PARTÍCULAS
+    // =========================================================================
+    function initHoloTilt() {
+      const card = document.getElementById('holo-card');
+      if (!card) return;
+      const handleMove = (clientX, clientY) => {
+        const rect = card.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * 100;
+        const y = ((clientY - rect.top) / rect.height) * 100;
+        const rotY = ((x - 50) / 50) * 7;
+        const rotX = -((y - 50) / 50) * 7;
+        card.style.setProperty('--mx', `${x}%`);
+        card.style.setProperty('--my', `${y}%`);
+        card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      };
+      card.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+      });
+    }
+
+    function initParticlesCanvas() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const count = Math.min(48, Math.floor((w * h) / 28000));
+      const dots = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: 1.2 + Math.random() * 1.6
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          d.x += d.vx;
+          d.y += d.vy;
+          if (d.x < 0 || d.x > w) d.vx *= -1;
+          if (d.y < 0 || d.y > h) d.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.35)';
+          ctx.fill();
+
+          for (let j = i + 1; j < dots.length; j++) {
+            const d2 = dots[j];
+            const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(d.x, d.y);
+              ctx.lineTo(d2.x, d2.y);
+              ctx.strokeStyle = `rgba(139, 92, 246, ${(1 - dist / 120) * 0.14})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // =========================================================================
+    // ARRANQUE
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      updateSoundIcon();
+      renderHeaderAndHero();
+      setRentalMode(state.rentalMode);
+      renderCatalog();
+      renderOrders();
+      renderHistory();
+      initHoloTilt();
+      initParticlesCanvas();
+      setInterval(tickOrders, 1000);
+    });
+  </script>
+</body>
+</html>
